@@ -38,7 +38,7 @@ Run the following command to download godot-cpp:
 env = SConscript("godot-cpp/SConstruct", {"api_version": 4.3, "env": env, "customs": customs})
 
 env.Append(CPPPATH=["src/"])
-sources = Glob("src/*.cpp")
+sources = Glob("src/*.cpp") + Glob("src/chart/*.cpp")
 
 if env["target"] in ["editor", "template_debug"]:
     try:
@@ -61,4 +61,14 @@ library = env.SharedLibrary(
 copy = env.Install("{}/bin/{}/".format(projectdir, env["platform"]), library)
 
 default_args = [library, copy]
+
+# MSVC writes symbols to a PDB beside the built DLL. Install that matching PDB
+# beside the project DLL too, so debuggers can resolve symbols for the loaded module.
+if env.get("is_msvc", False) and env["debug_symbols"]:
+    pdb_filename = os.path.splitext(lib_filename)[0] + ".pdb"
+    pdb_source = os.path.join("bin", env["platform"], pdb_filename)
+    pdb_copy = env.Install("{}/bin/{}/".format(projectdir, env["platform"]), pdb_source)
+    env.Depends(pdb_copy, library)
+    default_args.append(pdb_copy)
+
 Default(*default_args)

@@ -14,6 +14,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 [application]
 
-config/name="godot cpp template"
+config/name="godot-vsrg"
+run/main_scene="uid://b04jkdetn5t4q"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
